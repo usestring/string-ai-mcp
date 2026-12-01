@@ -1,5 +1,7 @@
 # String AI Web Access MCP Server
 
+[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=string&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.usestring.ai%3Flogin%22%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
+
 The official [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) server for
 [String AI](https://usestring.ai)'s Web Access API. Search the web, fetch any URL or send it a
 request, and map a site's URLs — all returned as clean, LLM-ready Markdown. Connect any
@@ -16,7 +18,8 @@ install, and you can start without an account or an API key.
 | `https://mcp.usestring.ai?login` | Sign in with your String account | Every hosted tool: search, fetch, browser actions on a page, sending requests to a URL, site crawls, your account balance and String product help |
 | `https://mcp.usestring.ai/integration` | Sign in, or an API key | Every hosted tool plus site integrations |
 
-Claude, Claude Code, ChatGPT, Codex, Grok and OpenCode v2 can sign in with String. In other
+Claude, Claude Code, ChatGPT, Codex, Grok, OpenCode v2 and the Kiro IDE and CLI can sign in with
+String. In other
 clients, connect to `https://mcp.usestring.ai` and send an API key as
 `Authorization: Bearer YOUR_API_KEY`. You can create a key in
 [String settings](https://portal.usestring.ai/settings).
@@ -30,6 +33,14 @@ claude mcp login string
 
 The second command opens String's sign-in page in your browser. To try the server without an
 account, add `https://mcp.usestring.ai` and skip the second command.
+
+### Kiro
+
+Select **Add to Kiro** at the top of this page. Kiro shows the server URL,
+`https://mcp.usestring.ai?login`, and asks you to confirm before it changes your configuration.
+The Kiro IDE and CLI open String's sign-in page the first time they connect. Kiro Web and Kiro
+Mobile don't run that sign-in, so connect there to `https://mcp.usestring.ai` with an
+`Authorization: Bearer YOUR_API_KEY` header.
 
 ### Cursor
 
@@ -356,6 +367,13 @@ tool from the UI.
 [String AI](https://usestring.ai) provides a web access API that returns any page as clean,
 LLM-ready Markdown. Get your API key at
 [usestring.ai](https://usestring.ai).
+
+## Support and privacy
+
+For help with the server or your String account, email
+[support@usestring.ai](mailto:support@usestring.ai). The
+[String privacy policy](https://usestring.ai/privacy) covers the data the hosted server and the
+Web Access API handle.
 
 ## License
 
