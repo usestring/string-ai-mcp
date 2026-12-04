@@ -381,7 +381,7 @@ MIT
 
 ## Security
 
-Please report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+Please report security vulnerabilities privately as described in [SECURITY.md](https://github.com/usestring/string-ai-mcp/security/policy).
 
 ## Maintenance and releases
 
