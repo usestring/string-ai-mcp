@@ -96,7 +96,7 @@ test("without a key, a spent or unavailable allowance says how to keep going, an
       /The free allowance is used up for today; it resets at 00:00 UTC\. To keep going, sign up at https:\/\/portal\.usestring\.ai\/sign-up\?from=fixture and set STRING_API_KEY/,
     );
     for (const url of ["https://off.example/", "https://unaccepted.example/"]) {
-      assert.match(await call(url), /Free access is not available right now\. To keep going, sign up at https:\/\/portal\.usestring\.ai\/sign-up and set STRING_API_KEY/);
+      assert.match(await call(url), /Free access is not available right now\. To keep going, sign up at https:\/\/portal\.usestring\.ai\/sign-up\?utm_source=self-hosted-mcp and set STRING_API_KEY/);
     }
     const busy = await call("https://busy.example/");
     assert.match(busy, /API request failed \(429\): Too Many Requests$/);

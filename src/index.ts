@@ -29,7 +29,7 @@ const API_KEY = LEGACY_API_KEY || process.env.STRING_API_KEY || "";
 
 if (!API_KEY) {
 	console.error(
-		"No STRING_API_KEY set, so web_access_fetch and web_access_search run without a key, within a free daily allowance. Set STRING_API_KEY to a String API key from https://portal.usestring.ai/settings for every tool and higher limits.",
+		"No STRING_API_KEY set, so web_access_fetch and web_access_search run without a key, within a free daily allowance. Set STRING_API_KEY to a String API key from https://portal.usestring.ai/settings?utm_source=self-hosted-mcp for every tool and higher limits.",
 	);
 }
 if (LEGACY_API_KEY && process.env.STRING_API_KEY && process.env.STRING_API_KEY !== LEGACY_API_KEY) {
@@ -37,7 +37,8 @@ if (LEGACY_API_KEY && process.env.STRING_API_KEY && process.env.STRING_API_KEY !
 }
 
 // Where a refusal sends someone running without a key. The refusal's own signupUrl wins when it has one.
-const SIGN_UP_URL = "https://portal.usestring.ai/sign-up";
+// utm_source tells the portal that a new account came from this server.
+const SIGN_UP_URL = "https://portal.usestring.ai/sign-up?utm_source=self-hosted-mcp";
 // Takes an agent from no key to its first call with one, including the sign-up steps a person would otherwise do.
 const ONBOARDING_SKILL_URL = "https://usestring.ai/agent-onboarding/SKILL.md";
 
