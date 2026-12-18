@@ -19,7 +19,7 @@ install, and you can start without an account or an API key.
 Claude, Claude Code, ChatGPT, Codex, Grok and OpenCode v2 can sign in with String. In other
 clients, connect to `https://mcp.usestring.ai` and send an API key as
 `Authorization: Bearer YOUR_API_KEY`. You can create a key in
-[String settings](https://portal.usestring.ai/settings).
+[String settings](https://portal.usestring.ai/settings?utm_source=self-hosted-mcp).
 
 ### Claude Code
 
@@ -234,7 +234,7 @@ STRING_API_KEY=your-key node build/index.js
 
 | Variable             | Required | Description                       |
 | -------------------- | -------- | --------------------------------- |
-| `STRING_API_KEY`     | No       | Your String API key, from [String settings](https://portal.usestring.ai/settings). Without it, only fetch, search and product help are listed; see [Without a key](#without-a-key). Read from 1.4.1 on. `STRING_AI_API_KEY`, the only name earlier releases read, still works, and wins when both are set. |
+| `STRING_API_KEY`     | No       | Your String API key, from [String settings](https://portal.usestring.ai/settings?utm_source=self-hosted-mcp). Without it, only fetch, search and product help are listed; see [Without a key](#without-a-key). Read from 1.4.1 on. `STRING_AI_API_KEY`, the only name earlier releases read, still works, and wins when both are set. |
 
 ## Client Configuration
 
