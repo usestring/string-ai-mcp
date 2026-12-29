@@ -99,5 +99,9 @@ test("a refused run names what to fix, and a run that failed whole carries its t
       "web_access_integration_run failed: API request failed (429): Rate limit exceeded",
     );
     assert.match(failure(await run(client, { site: "", action: "record" })), /Input validation error/);
+    // Encoding leaves "." and ".." as they are, and a URL reads them as path steps, so they never name a site or action.
+    assert.equal(failure(await run(client, { site: "..", action: "manifest.json" })), 'web_access_integration_run failed: site cannot be "." or ".."');
+    assert.equal(failure(await run(client, { site: "examplesite", action: "." })), 'web_access_integration_run failed: action cannot be "." or ".."');
+    assert.equal(failure(await integrations(client, { action: "describe", site: ".." })), 'web_access_integrations failed: site cannot be "." or ".."');
   });
 });
