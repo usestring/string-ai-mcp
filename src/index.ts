@@ -1624,7 +1624,7 @@ const sitemapHandlers: Record<string, (args: SitemapToolArgs) => Promise<ReturnT
 	},
 	approve: async ({ jobId }) => {
 		const data = await apiRequestJson<SitemapMutationResponse>(
-			`/sitemap/${encodeURIComponent(requireJobId(jobId, "approve"))}/approve`,
+			`/sitemap/${pathSegment(requireJobId(jobId, "approve"), "jobId")}/approve`,
 		);
 		return sitemapResult(`sitemap job ${data.jobId} approved: ${data.status}`, data);
 	},
@@ -1632,7 +1632,7 @@ const sitemapHandlers: Record<string, (args: SitemapToolArgs) => Promise<ReturnT
 		const id = requireJobId(jobId, "status");
 		let data: SitemapJobStatusResponse;
 		try {
-			data = await apiRequestJson<SitemapJobStatusResponse>(`/sitemap/${encodeURIComponent(id)}`, {
+			data = await apiRequestJson<SitemapJobStatusResponse>(`/sitemap/${pathSegment(id, "jobId")}`, {
 				method: "GET",
 			});
 		} catch (err) {
@@ -1663,7 +1663,7 @@ const sitemapHandlers: Record<string, (args: SitemapToolArgs) => Promise<ReturnT
 			throw new Error(`limit ${limit} exceeds the results maximum of 5000 — request smaller pages and use offset`);
 		}
 		const data = await apiRequestJson<SitemapResultsResponse>(
-			`/sitemap/${encodeURIComponent(requireJobId(jobId, "results"))}/urls`,
+			`/sitemap/${pathSegment(requireJobId(jobId, "results"), "jobId")}/urls`,
 			{ method: "GET", query: { limit, offset } },
 		);
 		return sitemapResult(
@@ -1673,7 +1673,7 @@ const sitemapHandlers: Record<string, (args: SitemapToolArgs) => Promise<ReturnT
 	},
 	cancel: async ({ jobId }) => {
 		const data = await apiRequestJson<SitemapMutationResponse>(
-			`/sitemap/${encodeURIComponent(requireJobId(jobId, "cancel"))}`,
+			`/sitemap/${pathSegment(requireJobId(jobId, "cancel"), "jobId")}`,
 			{ method: "DELETE" },
 		);
 		return sitemapResult(`sitemap job ${data.jobId}: ${data.status}`, data);
@@ -1690,6 +1690,15 @@ const sitemapHandlers: Record<string, (args: SitemapToolArgs) => Promise<ReturnT
 		return sitemapResult(`${data.jobs.length} sitemap jobs (offset ${offset ?? 0})`, data);
 	},
 };
+
+/**
+ * A caller's value as one path segment. Encoding leaves "." and ".." as they are, and a URL reads those as steps, so a
+ * value of either would reach a different endpoint; they are refused instead.
+ */
+function pathSegment(value: string, name: string): string {
+	if (value === "." || value === "..") throw new Error(`${name} cannot be "." or ".."`);
+	return encodeURIComponent(value);
+}
 
 function requireJobId(jobId: string | undefined, action: string): string {
 	if (!jobId) throw new Error(`jobId is required for action "${action}"`);
@@ -1928,7 +1937,7 @@ Requires \`jobId\`. Fails with status 402 if the account balance cannot cover th
 	},
 	async ({ jobId }) => {
 		try {
-			const data = await apiRequestJson<SitemapMutationResponse>(`/sitemap/${encodeURIComponent(jobId)}/approve`);
+			const data = await apiRequestJson<SitemapMutationResponse>(`/sitemap/${pathSegment(jobId, "jobId")}/approve`);
 			return sitemapResult(`sitemap job ${data.jobId} started: ${data.status}`, data);
 		} catch (err) {
 			return sitemapToolError("web_access_sitemap_start", err);
@@ -1971,8 +1980,8 @@ Requires \`jobId\`. A 404 means the job doesn't exist or belongs to another acco
 		},
 	},
 	async ({ jobId, limit, offset }) => {
-		const id = encodeURIComponent(jobId);
 		try {
+			const id = pathSegment(jobId, "jobId");
 			let status: SitemapJobStatusResponse;
 			try {
 				status = await apiRequestJson<SitemapJobStatusResponse>(`/sitemap/${id}`, { method: "GET" });
@@ -2141,7 +2150,7 @@ Read-only and free: neither action fetches from the site or bills anything. Site
 			if (site === undefined) throw new Error('site is required for action "describe"');
 			let manifest: IntegrationManifest;
 			try {
-				manifest = await apiRequestJson<IntegrationManifest>(`/integrations/${encodeURIComponent(site)}`, { method: "GET" });
+				manifest = await apiRequestJson<IntegrationManifest>(`/integrations/${pathSegment(site, "site")}`, { method: "GET" });
 			} catch (err) {
 				if (err instanceof ApiError && err.status === 404) throw noIntegration(site);
 				throw err;
@@ -2211,7 +2220,7 @@ Requests must comply with destination policy, rate limits, and access controls.
 	async ({ site, action, input }) => {
 		try {
 			const run = await apiRequestJson<IntegrationRunEnvelope>(
-				`/integrations/${encodeURIComponent(site)}/${encodeURIComponent(action)}`,
+				`/integrations/${pathSegment(site, "site")}/${pathSegment(action, "action")}`,
 				{ body: input ?? {} },
 			);
 			const out = {
