@@ -720,8 +720,6 @@ const KEYLESS_TOOLS = new Map<string, KeylessTool | "as is">([
 	["web_access_product_help", "as is"],
 ]);
 
-// keylessConfig narrows a tool's config to what the API serves without a key. The schema is strict, so a call that
-// sets an input needing a key is refused before anything is sent, rather than sent without that input.
 // strictObjectWith refuses unknown keys with message, naming the keys refused. Zod 4 dropped .strict(message) and
 // no longer surfaces the keys beside a custom message, and its error option covers every issue on the object, so
 // the message is scoped to unknown keys and other errors keep Zod's wording.
@@ -731,6 +729,8 @@ function strictObjectWith<Shape extends z.ZodRawShape>(shape: Shape, message: st
 	});
 }
 
+// keylessConfig narrows a tool's config to what the API serves without a key. The schema is strict, so a call that
+// sets an input needing a key is refused before anything is sent, rather than sent without that input.
 function keylessConfig(name: string, config: { inputSchema: z.ZodRawShape | z.ZodObject }, tool: KeylessTool) {
 	const shape: z.ZodRawShape = config.inputSchema instanceof z.ZodObject ? config.inputSchema.shape : config.inputSchema;
 	const inputs: z.ZodRawShape = Object.fromEntries(Object.entries(shape).filter(([field]) => tool.fields.includes(field)));
