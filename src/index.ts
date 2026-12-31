@@ -722,16 +722,26 @@ const KEYLESS_TOOLS = new Map<string, KeylessTool | "as is">([
 
 // keylessConfig narrows a tool's config to what the API serves without a key. The schema is strict, so a call that
 // sets an input needing a key is refused before anything is sent, rather than sent without that input.
-function keylessConfig(name: string, config: { inputSchema: z.ZodRawShape | z.AnyZodObject }, tool: KeylessTool) {
+// strictObjectWith refuses unknown keys with message, naming the keys refused. Zod 4 dropped .strict(message) and
+// no longer surfaces the keys beside a custom message, and its error option covers every issue on the object, so
+// the message is scoped to unknown keys and other errors keep Zod's wording.
+function strictObjectWith<Shape extends z.ZodRawShape>(shape: Shape, message: string) {
+	return z.strictObject(shape, {
+		error: (issue) => (issue.code === "unrecognized_keys" ? `Not accepted: ${issue.keys.join(", ")}. ${message}` : undefined),
+	});
+}
+
+function keylessConfig(name: string, config: { inputSchema: z.ZodRawShape | z.ZodObject }, tool: KeylessTool) {
 	const shape: z.ZodRawShape = config.inputSchema instanceof z.ZodObject ? config.inputSchema.shape : config.inputSchema;
 	const inputs: z.ZodRawShape = Object.fromEntries(Object.entries(shape).filter(([field]) => tool.fields.includes(field)));
 	const listed = Object.keys(inputs);
 	return {
 		...config,
 		description: tool.describe(listed.filter((field) => field !== "url" && field !== "query")),
-		inputSchema: z
-			.object(inputs)
-			.strict(`Without a key, ${name} takes only ${series(listed)}. Set STRING_API_KEY to a String API key for the other inputs.`),
+		inputSchema: strictObjectWith(
+			inputs,
+			`Without a key, ${name} takes only ${series(listed)}. Set STRING_API_KEY to a String API key for the other inputs.`,
+		),
 	};
 }
 
@@ -997,8 +1007,8 @@ Fetch a caller-specified HTTP(S) URL and get clean, LLM-ready Markdown back. If 
 `,
 		// Strict, so a call that still sends method or body is refused and pointed at web_access_request, rather than
 		// quietly sent as a GET without its body.
-		inputSchema: z
-			.object({
+		inputSchema: strictObjectWith(
+			{
 				url: z.string().url().describe("The full URL of the webpage to fetch. Must be a valid HTTP/HTTPS URL."),
 				format: z
 					.enum(["json", "raw", "markdown"])
@@ -1027,10 +1037,9 @@ Fetch a caller-specified HTTP(S) URL and get clean, LLM-ready Markdown back. If 
 					.describe(
 						"Whether to attempt captcha solving. Defaults to true server-side; set false to fail fast on challenges.",
 					),
-			})
-			.strict(
-				"web_access_fetch reads a page with GET and takes only url, format, executeJS, headers, countryCode and solveCaptcha. To send a POST, PUT or PATCH with a body, use web_access_request.",
-			),
+			},
+			"web_access_fetch reads a page with GET and takes only url, format, executeJS, headers, countryCode and solveCaptcha. To send a POST, PUT or PATCH with a body, use web_access_request.",
+		),
 	},
 	async (args: {
 		url: string;
